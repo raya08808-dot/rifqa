@@ -6,7 +6,9 @@ struct OnboardingView: View {
     @State private var vm: OnboardingViewModel
     @State private var step = 0
     @State private var isSaving = false
+    @FocusState private var focus: NameField?
 
+    private enum NameField { case mother, child }
     private let lastStep = 4
 
     init(context: ModelContext) {
@@ -33,7 +35,7 @@ struct OnboardingView: View {
         }
         .overlay(alignment: .topLeading) {
             if step > 1 {
-                Button { step -= 1 } label: {
+                Button { focus = nil; step -= 1 } label: {
                     Image(systemName: "chevron.left")
                         .font(.headline)
                         .foregroundStyle(Theme.mint)
@@ -77,6 +79,7 @@ struct OnboardingView: View {
     }
 
     private func next() {
+        focus = nil
         if step < lastStep {
             step += 1
         } else {
@@ -155,9 +158,23 @@ struct OnboardingView: View {
                     .foregroundStyle(Theme.text2).padding(.bottom, 6)
 
                 TextField("اسمك", text: $vm.motherName)
+                    .focused($focus, equals: .mother)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .child }
+                    .autocorrectionDisabled()
                     .padding().card()
+                    .contentShape(RoundedRectangle(cornerRadius: 24))
+                    .onTapGesture { focus = .mother }
+
                 TextField("اسم طفلك", text: $vm.childName)
+                    .focused($focus, equals: .child)
+                    .submitLabel(.done)
+                    .onSubmit { focus = nil }
+                    .autocorrectionDisabled()
                     .padding().card()
+                    .contentShape(RoundedRectangle(cornerRadius: 24))
+                    .onTapGesture { focus = .child }
+
                 DatePicker("تاريخ ميلاد طفلك", selection: $vm.birthDate,
                            in: ...Date(), displayedComponents: .date)
                     .padding().card()
