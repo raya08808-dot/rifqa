@@ -31,9 +31,9 @@ struct TodayView: View {
                 SettingsView(context: context)
             }
             .fullScreenCover(isPresented: $vm.showCelebration) {
-                CelebrationView(childName: vm.child?.name ?? "") {
-                    vm.nextActivity()
-                }
+                CelebrationView(context: context,
+                                child: vm.child,
+                                childName: vm.child?.name ?? "")
             }
             .onAppear { vm.refresh() }
         }
@@ -131,12 +131,16 @@ struct TodayView: View {
 }
 
 struct CelebrationView: View {
+    let context: ModelContext
+    let child: Child?
     let childName: String
-    let onAnotherActivity: () -> Void
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
     @State private var wiggle = false
+    @State private var showAddWord = false
+    @State private var addedWords: [String] = []
 
     var body: some View {
         ZStack {
@@ -171,22 +175,34 @@ struct CelebrationView: View {
                     .animation(.easeOut(duration: 0.5).delay(0.45), value: appeared)
                 Spacer()
 
+                if !addedWords.isEmpty {
+                    Label("تمت إضافة: \(addedWords.joined(separator: "، "))",
+                          systemImage: "checkmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.mint)
+                        .multilineTextAlignment(.center)
+                }
+
                 Button("تمام") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
 
-                Button {
-                    onAnotherActivity()
-                    dismiss()
-                } label: {
-                    Label("نشاط ثاني", systemImage: "arrow.triangle.2.circlepath")
+                Button { showAddWord = true } label: {
+                    Label(addedWords.isEmpty ? "أضيفي الكلمة لدفتر الكلمات" : "أضيفي كلمة ثانية",
+                          systemImage: "book")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .foregroundStyle(Theme.mint)
                         .overlay(Capsule().stroke(Theme.mint, lineWidth: 1.5))
                 }
+                .accessibilityHint("تفتح شاشة لإضافة كلمة أو إشارة قالها طفلك")
             }
             .padding(24)
+        }
+        .sheet(isPresented: $showAddWord) {
+            AddEntryView(context: context, child: child) { text in
+                addedWords.append(text)
+            }
         }
         .onAppear {
             appeared = true
