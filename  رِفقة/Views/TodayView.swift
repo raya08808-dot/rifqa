@@ -22,11 +22,6 @@ struct TodayView: View {
                         .font(.footnote)
                         .foregroundStyle(Theme.text2)
                     doneButton
-                    Text("«\(PhraseLibrary.philosophy)»")
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(Theme.text2)
-                        .padding(.top, 8)
                 }
                 .padding(20)
             }
